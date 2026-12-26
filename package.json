@@ -1,0 +1,62 @@
+{
+  "name": "@fukicycle/glass-design",
+  "version": "0.1.0",
+  "description": "本物のガラスのような見た目のデザインシステム（光の計算で作ったガラスの部品・水の入る器・アイコン69個）",
+  "license": "MIT",
+  "author": "Fuki Sato (https://github.com/fukicycle)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fukicycle/glass-design.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "css",
+    "skins",
+    "icons",
+    "tokens",
+    "DESIGN.md",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "default": "./dist/icons.js"
+    },
+    "./css/*": "./css/*",
+    "./skins/*": "./skins/*",
+    "./icons/*": "./icons/*",
+    "./tokens.json": "./tokens/tokens.json",
+    "./DESIGN.md": "./DESIGN.md",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "bake:skins": "node scripts/bake-skins.mjs",
+    "bake:icons": "python3 scripts/icons/bake.py"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "typescript": "^6.0.3"
+  }
+}
