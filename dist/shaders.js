@@ -4,7 +4,7 @@
 //    格子が縮んだ所ほど明るい。赤・緑・青で曲がり方が違うので、光の縁に虹が出る
 // 2. GLASS … 目からの光を波長ごとに曲げて、奥の景色（地・影・集光模様・水）を見せる。
 //    表面には窓の明かりが映り込み、縁ほど強く映る（フレネル）
-// 3. SCENE … 地の景色。昼は窓からの光と葉の影、夜は遠い街の灯
+// 3. SCENE … 地の景色。昼は窓からの光と葉の影、夜は同じ窓からの月明かり
 export const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 /** 形と水面。1 と 2 の両方で使う。長さの単位は画面の px、y は下向き */
@@ -86,32 +86,23 @@ vec3 ground(vec2 p){
   vec2 u=p/uScreen;
   vec3 c=mix(uG1,uG2,clamp(dot(u,vec2(.36,.76)),0.,1.));
   if(uPlain>.5) return lin(c);
-  if(uDark<.5){
-    // 窓からの光：斜めに差す四つの明るい面と、桟の影
-    vec2 q=p-vec2(uScreen.x*.60,uScreen.y*.47); q=vec2(q.x+q.y*.46,q.y-q.x*.16)/uScreen.x;
-    vec2 w=abs(abs(q)-vec2(.215,.36));
-    float s=.05;
-    float pane=smoothstep(.195+s,.195-s,w.x)*smoothstep(.335+s,.335-s,w.y);
-    // 風に揺れる葉の影（描いたあとは動かない）
-    float leaf=0.;
-    for(float i=0.;i<22.;i++){
-      vec2 c0=vec2(rnd(i)*1.25-.5,rnd(i+40.)*1.5-.95); float a=rnd(i+80.)*2.2-.4;
-      vec2 r=q-c0; r=vec2(cos(a)*r.x+sin(a)*r.y,-sin(a)*r.x+cos(a)*r.y);
-      float l=length(r/vec2(.155,.047+.02*rnd(i+9.)));
-      leaf=max(leaf,(1.-smoothstep(.2,1.5,l))*(.55+.45*rnd(i+3.)));
-    }
-    float lightIn=pane*(1.-.5*leaf);
-    c=mix(c*vec3(.95,.972,.982),mix(c,vec3(1.,.998,.98),.7),lightIn*smoothstep(.02,.2,u.y));
-  } else {
-    // 遠い街の灯：大きくぼけた光の玉
-    for(float i=0.;i<15.;i++){
-      vec2 c0=vec2(rnd(i+5.),.16+.84*rnd(i+31.))*uScreen; float r=uScreen.x*(.035+.075*rnd(i+17.));
-      float d=length(p-c0)/r, k=rnd(i+61.);
-      vec3 h=k<.45?enc(uWater*.42):k<.75?vec3(.22,.42,.78):vec3(.95,.62,.30);
-      float disc=smoothstep(1.06,.94,d)*(.62+.38*smoothstep(.55,1.,d));
-      c+=h*disc*(.055+.075*rnd(i+71.));
-    }
+  // 窓からの光：斜めに差す四つの明るい面と、桟の影。昼も夜も同じ窓
+  vec2 q=p-vec2(uScreen.x*.60,uScreen.y*.47); q=vec2(q.x+q.y*.46,q.y-q.x*.16)/uScreen.x;
+  vec2 w=abs(abs(q)-vec2(.215,.36));
+  float s=uDark>.5?.028:.05;
+  float pane=smoothstep(.195+s,.195-s,w.x)*smoothstep(.335+s,.335-s,w.y);
+  // 風に揺れる葉の影（描いたあとは動かない）
+  float leaf=0.;
+  for(float i=0.;i<22.;i++){
+    vec2 c0=vec2(rnd(i)*1.25-.5,rnd(i+40.)*1.5-.95); float a=rnd(i+80.)*2.2-.4;
+    vec2 r=q-c0; r=vec2(cos(a)*r.x+sin(a)*r.y,-sin(a)*r.x+cos(a)*r.y);
+    float l=length(r/vec2(.155,.047+.02*rnd(i+9.)));
+    leaf=max(leaf,(1.-smoothstep(.2,1.5,l))*(.55+.45*rnd(i+3.)));
   }
+  float lightIn=pane*(1.-.5*leaf);
+  if(uDark<.5) c=mix(c*vec3(.95,.972,.982),mix(c,vec3(1.,.998,.98),.7),lightIn*smoothstep(.02,.2,u.y));
+  // 月明かり：文字のじゃまをしない弱さで、桟の線だけは残す。ガラスの縁で線が曲がり、透けているのが分かる
+  else c=c*.94+pane*(1.-.3*leaf)*(vec3(.042,.052,.062)+enc(uWater)*.05);
   return lin(c);
 }
 `;
