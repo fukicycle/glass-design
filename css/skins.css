@@ -1,0 +1,60 @@
+/* skins/ の絵を部品に渡す（npm run build）。手で編集しない */
+:where(:root, [data-theme="light"]) {
+  --g-bar: url("../skins/light/bar.webp");
+  --g-bead: url("../skins/light/bead.webp");
+  --g-cell-on: url("../skins/light/cell-on.webp");
+  --g-cell: url("../skins/light/cell.webp");
+  --g-drop-on: url("../skins/light/drop-on.webp");
+  --g-drop: url("../skins/light/drop.webp");
+  --g-gem-on: url("../skins/light/gem-on.webp");
+  --g-gem: url("../skins/light/gem.webp");
+  --g-gemtile-on: url("../skins/light/gemtile-on.webp");
+  --g-gemtile: url("../skins/light/gemtile.webp");
+  --g-ground: url("../skins/light/ground.webp");
+  --g-pill-on: url("../skins/light/pill-on.webp");
+  --g-pill: url("../skins/light/pill.webp");
+  --g-plate: url("../skins/light/plate.webp");
+  --g-tile-on: url("../skins/light/tile-on.webp");
+  --g-tile: url("../skins/light/tile.webp");
+  --g-tube: url("../skins/light/tube.webp");
+}
+:where([data-theme="dark"]) {
+  --g-bar: url("../skins/dark/bar.webp");
+  --g-bead: url("../skins/dark/bead.webp");
+  --g-cell-on: url("../skins/dark/cell-on.webp");
+  --g-cell: url("../skins/dark/cell.webp");
+  --g-drop-on: url("../skins/dark/drop-on.webp");
+  --g-drop: url("../skins/dark/drop.webp");
+  --g-gem-on: url("../skins/dark/gem-on.webp");
+  --g-gem: url("../skins/dark/gem.webp");
+  --g-gemtile-on: url("../skins/dark/gemtile-on.webp");
+  --g-gemtile: url("../skins/dark/gemtile.webp");
+  --g-ground: url("../skins/dark/ground.webp");
+  --g-pill-on: url("../skins/dark/pill-on.webp");
+  --g-pill: url("../skins/dark/pill.webp");
+  --g-plate: url("../skins/dark/plate.webp");
+  --g-tile-on: url("../skins/dark/tile-on.webp");
+  --g-tile: url("../skins/dark/tile.webp");
+  --g-tube: url("../skins/dark/tube.webp");
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme])) {
+    --g-bar: url("../skins/dark/bar.webp");
+    --g-bead: url("../skins/dark/bead.webp");
+    --g-cell-on: url("../skins/dark/cell-on.webp");
+    --g-cell: url("../skins/dark/cell.webp");
+    --g-drop-on: url("../skins/dark/drop-on.webp");
+    --g-drop: url("../skins/dark/drop.webp");
+    --g-gem-on: url("../skins/dark/gem-on.webp");
+    --g-gem: url("../skins/dark/gem.webp");
+    --g-gemtile-on: url("../skins/dark/gemtile-on.webp");
+    --g-gemtile: url("../skins/dark/gemtile.webp");
+    --g-ground: url("../skins/dark/ground.webp");
+    --g-pill-on: url("../skins/dark/pill-on.webp");
+    --g-pill: url("../skins/dark/pill.webp");
+    --g-plate: url("../skins/dark/plate.webp");
+    --g-tile-on: url("../skins/dark/tile-on.webp");
+    --g-tile: url("../skins/dark/tile.webp");
+    --g-tube: url("../skins/dark/tube.webp");
+  }
+}

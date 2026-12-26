@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>fukicycle ガラスの見本</title>
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/skins.css" />
+    <link rel="stylesheet" href="../css/glass.css" />
+    <link rel="stylesheet" href="../css/fonts.css" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      .page {
+        height: 100%;
+        overflow: hidden auto;
+        padding: 24px 16px 120px;
+      }
+      .page > * {
+        max-width: 400px;
+        margin-inline: auto;
+      }
+      .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        margin-block: 24px;
+      }
+      .icons {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+        gap: 20px 8px;
+        max-width: 880px;
+        margin-block: 24px;
+        text-align: center;
+        font-size: 11px;
+        line-height: 16px;
+      }
+      .gl-tabbar {
+        position: fixed;
+        inset: auto 8px 8px;
+        max-width: 400px;
+        margin-inline: auto;
+      }
+    </style>
+  </head>
+  <body class="gl-scene">
+    <div class="page">
+      <div class="line">
+        <button class="gl-glass gl-press gl-chip" data-theme-to="">自動</button>
+        <button class="gl-glass gl-press gl-chip" data-theme-to="light">昼</button>
+        <button class="gl-glass gl-press gl-chip" data-theme-to="dark">夜</button>
+        <button class="gl-glass gl-press gl-chip" id="green">緑で焼き直す</button>
+      </div>
+      <div class="gl-vessel" id="vessel" aria-label="空いている容量">
+        <div class="gl-in">
+          <p class="gl-title">空いている容量</p>
+          <p class="gl-number">62 GB</p>
+        </div>
+      </div>
+      <div class="line">
+        <button class="gl-glass gl-press gl-button" id="use">使う</button>
+        <button class="gl-glass gl-press gl-button" id="free">空ける</button>
+        <button class="gl-glass gl-press gl-round" aria-label="通知" data-icon="bell"></button>
+        <button class="gl-switch" role="switch" aria-checked="true" aria-label="知らせる"></button>
+      </div>
+      <section class="gl-glass gl-plate">
+        <h2 class="gl-title">書き出しています</h2>
+        <div class="gl-glass gl-tube" style="margin: 12px 0"><span style="--value: 0.42"></span></div>
+        <p class="gl-note">120件のうち50件</p>
+      </section>
+      <div class="line">
+        <input class="gl-input" placeholder="例：週末の買い出し" aria-label="名前" />
+        <button class="gl-glass gl-press gl-main" style="width: 100%">保存する</button>
+      </div>
+      <div class="icons" id="icons"></div>
+    </div>
+    <nav class="gl-over gl-tabbar" aria-label="画面の切り替え">
+      <div class="gl-blur"></div>
+      <div class="gl-in" id="tabs"></div>
+    </nav>
+    <script type="module">
+      import { icon, startGlass, vessel } from "../dist/index.js";
+      import * as icons from "../dist/icons.js";
+      const root = document.documentElement;
+      const $ = (id) => document.getElementById(id);
+      const all = Object.values(icons);
+      const find = (id) => all.find((a) => a.id === id);
+
+      const bowl = vessel($("vessel"), 0.62);
+      $("use").onclick = () => bowl.pour(0.3);
+      $("free").onclick = () => bowl.pour(1);
+      document.querySelector(".gl-switch").onclick = (e) =>
+        e.currentTarget.setAttribute("aria-checked", e.currentTarget.getAttribute("aria-checked") !== "true");
+      document.querySelectorAll("[data-icon]").forEach((b) => (b.innerHTML = icon(find(b.dataset.icon))));
+      document.querySelectorAll("[data-theme-to]").forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.themeTo) root.dataset.theme = b.dataset.themeTo;
+          else delete root.dataset.theme;
+        };
+      });
+      $("green").onclick = () => {
+        root.style.setProperty("--gl-glass", "#7fd1ae");
+        startGlass();
+      };
+      $("tabs").innerHTML = [
+        ["home", "ホーム"],
+        ["search", "さがす"],
+        ["chat", "会話"],
+        ["settings", "設定"],
+      ]
+        .map(
+          ([id, name], i) =>
+            `<button class="gl-tab"${i ? "" : ' aria-current="page"'}>${icon(find(id), { tint: !i })}<span>${name}</span></button>`,
+        )
+        .join("");
+      $("icons").innerHTML = all
+        .map((a) => `<div>${icon(a, { tint: true, size: 48 })}<br />${icon(a)}<br />${a.name}</div>`)
+        .join("");
+    </script>
+  </body>
+</html>

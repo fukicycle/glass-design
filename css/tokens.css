@@ -1,0 +1,144 @@
+/* tokens/tokens.json から生成（npm run build）。手で編集しない */
+:where(:root, [data-theme="light"]) {
+  --gl-glass: #6bcbe6;
+  --gl-water: #7bd3ea;
+  --gl-water-deep: #2a9fc4;
+  --gl-gem: #3b6c86;
+  --gl-on-gem: #ffffff;
+  --gl-accent: #0f6380;
+  --gl-on-accent: #ffffff;
+  --gl-accent-2: #24599a;
+  --gl-ground-1: #f8fbfc;
+  --gl-ground-2: #cfe9f1;
+  --gl-ground: #e4f2f7;
+  --gl-ink: #142830;
+  --gl-ink-muted: #3d535d;
+  --gl-field-edge: #6d858f;
+  --gl-error: #b3261e;
+  --gl-warn: #7d4a00;
+  --gl-ok: #17624a;
+  --gl-error-glass: #ff6a58;
+  --gl-warn-glass: #ffae1f;
+  --gl-ok-glass: #2fcf92;
+  --gl-etch: #10425429;
+  --gl-etch-lit: #ffffffcc;
+  --gl-surface-line: #fffffff2;
+  --gl-surface-top: #f0ffff8c;
+  --gl-surface-under: #10709259;
+  --gl-gem-shade: #00223073;
+  --gl-scrim: #0a2c3a4d;
+  --gl-icon-pool: #6fcbe8;
+  --gl-icon-edge: #17708f;
+  --gl-icon-clear-pool: #b4c6cf;
+  --gl-icon-clear-edge: #4d646e;
+  --gl-icon-lit: #ffffff;
+}
+:where([data-theme="dark"]) {
+  --gl-glass: #6bcbe6;
+  --gl-water: #1f7391;
+  --gl-water-deep: #66cdec;
+  --gl-gem: #2d5d72;
+  --gl-on-gem: #ffffff;
+  --gl-accent: #82d3ec;
+  --gl-on-accent: #04222d;
+  --gl-accent-2: #9dc3f5;
+  --gl-ground-1: #0f1417;
+  --gl-ground-2: #0e2831;
+  --gl-ground: #0f1e24;
+  --gl-ink: #e3eff3;
+  --gl-ink-muted: #a1b5bd;
+  --gl-field-edge: #64808b;
+  --gl-error: #ff9a8b;
+  --gl-warn: #f1bf6b;
+  --gl-ok: #7fd8b0;
+  --gl-error-glass: #ff6a58;
+  --gl-warn-glass: #ffae1f;
+  --gl-ok-glass: #2fcf92;
+  --gl-etch: #00000066;
+  --gl-etch-lit: #ffffff1a;
+  --gl-surface-line: #9be2f5d9;
+  --gl-surface-top: #6ec3dc61;
+  --gl-surface-under: #00222e66;
+  --gl-gem-shade: #00223073;
+  --gl-scrim: #00070b8c;
+  --gl-icon-pool: #3aa3c6;
+  --gl-icon-edge: #a5e6f8;
+  --gl-icon-clear-pool: #7d929b;
+  --gl-icon-clear-edge: #c3d2d8;
+  --gl-icon-lit: #e6faffbf;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme])) {
+    --gl-glass: #6bcbe6;
+    --gl-water: #1f7391;
+    --gl-water-deep: #66cdec;
+    --gl-gem: #2d5d72;
+    --gl-on-gem: #ffffff;
+    --gl-accent: #82d3ec;
+    --gl-on-accent: #04222d;
+    --gl-accent-2: #9dc3f5;
+    --gl-ground-1: #0f1417;
+    --gl-ground-2: #0e2831;
+    --gl-ground: #0f1e24;
+    --gl-ink: #e3eff3;
+    --gl-ink-muted: #a1b5bd;
+    --gl-field-edge: #64808b;
+    --gl-error: #ff9a8b;
+    --gl-warn: #f1bf6b;
+    --gl-ok: #7fd8b0;
+    --gl-error-glass: #ff6a58;
+    --gl-warn-glass: #ffae1f;
+    --gl-ok-glass: #2fcf92;
+    --gl-etch: #00000066;
+    --gl-etch-lit: #ffffff1a;
+    --gl-surface-line: #9be2f5d9;
+    --gl-surface-top: #6ec3dc61;
+    --gl-surface-under: #00222e66;
+    --gl-gem-shade: #00223073;
+    --gl-scrim: #00070b8c;
+    --gl-icon-pool: #3aa3c6;
+    --gl-icon-edge: #a5e6f8;
+    --gl-icon-clear-pool: #7d929b;
+    --gl-icon-clear-edge: #c3d2d8;
+    --gl-icon-lit: #e6faffbf;
+  }
+}
+:root {
+  --gl-space-1: 4px;
+  --gl-space-2: 8px;
+  --gl-space-3: 12px;
+  --gl-space-4: 16px;
+  --gl-space-5: 20px;
+  --gl-space-6: 24px;
+  --gl-space-8: 32px;
+  --gl-space-10: 40px;
+  --gl-space-12: 48px;
+  --gl-radius-field: 14px;
+  --gl-radius-button: 16px;
+  --gl-radius-plate: 26px;
+  --gl-radius-vessel: 40px;
+  --gl-radius-pill: 999px;
+  --gl-font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --gl-font-display: "Zen Old Mincho", serif;
+}
+.gl-text-number-xl {
+  font: 400 58px/72px var(--gl-font-display);
+}
+.gl-text-number-l {
+  font: 400 32px/40px var(--gl-font-display);
+}
+.gl-text-title-l {
+  font: 400 24px/32px var(--gl-font-display);
+}
+.gl-text-title {
+  font: 700 15px/24px var(--gl-font-body);
+}
+.gl-text-body {
+  font: 400 15px/24px var(--gl-font-body);
+}
+.gl-text-note {
+  font: 400 13px/20px var(--gl-font-body);
+}
+.gl-text-tab {
+  font: 400 11px/16px var(--gl-font-body);
+}

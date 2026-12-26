@@ -1,0 +1,655 @@
+/* fukicycle ガラス — 部品の見た目。色は tokens.css、ガラスの絵（--g-*）は skins.css。
+   絵は光の計算で焼いたもの（css/skins.css、焼くのは src/skins.ts）。「はみ出し＋縁」を残し、まんなかだけを伸ばす（border-image） */
+.gl-scene {
+  position: relative;
+  isolation: isolate;
+  background: var(--g-ground) center / cover;
+  color: var(--gl-ink);
+  font-family: var(--gl-font-body);
+  font-size: 15px;
+  line-height: 24px;
+}
+.gl-scene * {
+  box-sizing: border-box;
+}
+/* ---- ガラスを敷く。::before がふだん、::after が押した形 ---- */
+.gl-glass {
+  /* 縁の絵があれば見えない色。transparent にすると、ぼかしの上で Safari が絵を消す */
+  --unseen: rgba(0, 0, 0, 0.01);
+  --skin-on: none;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+}
+.gl-glass::before,
+.gl-press::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--out) * -1);
+  z-index: -1;
+  border: var(--cut) solid var(--unseen);
+  border-image: var(--skin) var(--slice) fill stretch;
+  pointer-events: none;
+  transition: opacity 0.14s;
+}
+.gl-press::after {
+  border-image-source: var(--skin-on);
+  opacity: 0;
+}
+.gl-press:is(:active, [aria-pressed="true"], .is-on)::after {
+  opacity: 1;
+}
+.gl-press:is(:active, [aria-pressed="true"], .is-on)::before {
+  opacity: 0;
+}
+/* ---- 押せるもの ---- */
+.gl-button,
+.gl-chip,
+.gl-round,
+.gl-main,
+.gl-fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gl-space-2);
+  margin: 0;
+  color: var(--gl-ink);
+  font: 700 15px/24px var(--gl-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gl-press:active {
+  transform: scale(0.97);
+}
+.gl-press:focus-visible {
+  outline: 2px solid var(--gl-accent);
+  outline-offset: 3px;
+}
+.gl-press[aria-pressed="true"],
+.gl-press.is-on {
+  color: var(--gl-accent);
+}
+.gl-button,
+.gl-main {
+  --out: 24px;
+  --cut: 46px;
+  --slice: 138;
+  --skin: var(--g-tile);
+  --skin-on: var(--g-tile-on);
+  min-height: 48px;
+  padding: 0 var(--gl-space-5);
+  border-radius: var(--gl-radius-button);
+}
+.gl-chip {
+  --out: 20px;
+  --cut: 40px;
+  --slice: 120;
+  --skin: var(--g-pill);
+  --skin-on: var(--g-pill-on);
+  height: 40px;
+  padding: 0 var(--gl-space-4);
+  border-radius: var(--gl-radius-pill);
+  font-weight: 400;
+}
+.gl-round {
+  --out: 20px;
+  --cut: 42px;
+  --slice: 126;
+  --skin: var(--g-drop);
+  --skin-on: var(--g-drop-on);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--gl-radius-pill);
+}
+.gl-main {
+  --skin: var(--g-gemtile);
+  --skin-on: var(--g-gemtile-on);
+}
+.gl-fab {
+  --out: 28px;
+  --cut: 56px;
+  --slice: 168;
+  --skin: var(--g-gem);
+  --skin-on: var(--g-gem-on);
+  height: 56px;
+  padding: 0 var(--gl-space-6) 0 var(--gl-space-4);
+  border-radius: var(--gl-radius-pill);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.gl-main,
+.gl-fab,
+.gl-press:is(.gl-main, .gl-fab):is([aria-pressed="true"], .is-on) {
+  color: var(--gl-on-gem);
+  text-shadow: 0 1px 2px var(--gl-gem-shade);
+}
+.gl-button:disabled,
+.gl-main:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.gl-danger,
+.gl-press.gl-danger[aria-pressed] {
+  color: var(--gl-error);
+}
+/* ---- 板と、その中の行 ---- */
+.gl-plate {
+  --out: 28px;
+  --cut: 62px;
+  --slice: 186;
+  --skin: var(--g-plate);
+  padding: var(--gl-space-5);
+  border-radius: var(--gl-radius-plate);
+}
+.gl-list {
+  margin: 0;
+  padding: var(--gl-space-2) var(--gl-space-5);
+  list-style: none;
+}
+.gl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gl-space-3);
+  min-height: 56px;
+}
+.gl-row + .gl-row {
+  background:
+    linear-gradient(var(--gl-etch), var(--gl-etch)) top / 100% 1px no-repeat,
+    linear-gradient(var(--gl-etch-lit), var(--gl-etch-lit)) 0 1px / 100% 1px no-repeat;
+}
+.gl-row .gl-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-2);
+  color: var(--gl-ink-muted);
+}
+.gl-title {
+  margin: 0;
+  font: 700 15px/24px var(--gl-font-body);
+}
+.gl-note {
+  margin: 0;
+  color: var(--gl-ink-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.gl-number {
+  margin: 0;
+  font: 400 32px/40px var(--gl-font-display);
+  font-variant-numeric: tabular-nums;
+}
+/* ---- 重なる層：タブバー・シート。奥をぼかし、その上に縁の絵 ---- */
+.gl-over {
+  position: relative;
+}
+.gl-over > .gl-blur {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--gl-ground) 46%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.gl-over::after {
+  content: "";
+  position: absolute;
+  inset: -28px;
+  border: 60px solid rgba(0, 0, 0, 0.01);
+  border-image: var(--g-bar) 180 fill stretch;
+  pointer-events: none;
+}
+.gl-over > .gl-in {
+  position: relative;
+  z-index: 1;
+}
+.gl-tabbar {
+  height: 64px;
+  border-radius: 32px;
+}
+.gl-tabbar > .gl-in {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  height: 100%;
+  padding: 4px;
+}
+.gl-tab {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--gl-ink-muted);
+  font: 400 11px/16px var(--gl-font-body);
+  cursor: pointer;
+}
+.gl-tab[aria-current="page"] {
+  color: var(--gl-accent);
+  font-weight: 700;
+}
+.gl-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  z-index: -1;
+  border: 44px solid rgba(0, 0, 0, 0.01);
+  border-image: var(--g-bead) 132 fill stretch;
+  pointer-events: none;
+}
+.gl-sheet {
+  border-radius: var(--gl-radius-plate) var(--gl-radius-plate) 0 0;
+}
+.gl-sheet > .gl-blur {
+  background: color-mix(in oklab, var(--gl-ground) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.gl-sheet::after {
+  bottom: -64px;
+  border-width: 62px;
+  border-image: var(--g-plate) 186 fill stretch;
+}
+.gl-sheet > .gl-in {
+  padding: var(--gl-space-3) var(--gl-space-4) var(--gl-space-5);
+}
+/* ---- 入力欄・スイッチ・管 ---- */
+.gl-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--gl-space-4);
+  border: 1px solid var(--gl-field-edge);
+  border-radius: var(--gl-radius-field);
+  background: color-mix(in srgb, var(--gl-ink) 5%, transparent);
+  box-shadow:
+    inset 1px 2px 5px var(--gl-etch),
+    0 1px 0 var(--gl-etch-lit);
+  color: var(--gl-ink);
+  font: 400 16px/24px var(--gl-font-body);
+}
+.gl-input::placeholder {
+  color: var(--gl-ink-muted);
+}
+.gl-input:focus-visible {
+  outline: 2px solid var(--gl-accent);
+  outline-offset: 1px;
+}
+.gl-switch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--gl-field-edge);
+  border-radius: var(--gl-radius-pill);
+  background: color-mix(in srgb, var(--gl-ink) 9%, transparent);
+  box-shadow: inset 1px 2px 5px var(--gl-etch);
+  cursor: pointer;
+}
+.gl-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 28px;
+  height: 28px;
+  background: var(--g-drop) center / 190% no-repeat;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gl-switch[aria-checked="true"] {
+  background: linear-gradient(90deg, var(--gl-water), var(--gl-water-deep));
+}
+.gl-switch[aria-checked="true"]::after {
+  transform: translateX(24px);
+}
+.gl-switch:focus-visible {
+  outline: 2px solid var(--gl-accent);
+  outline-offset: 2px;
+}
+.gl-tube {
+  --out: 10px;
+  --cut: 18px;
+  --slice: 54;
+  --skin: var(--g-tube);
+  height: 16px;
+}
+.gl-tube > span {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: calc((100% - 4px) * var(--value, 0));
+  min-width: 12px;
+  border-radius: var(--gl-radius-pill);
+  /* 水は管の絵より手前。上に映った光を細く足して、管の中にあるように見せる */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(90deg, var(--gl-water), var(--gl-water-deep));
+}
+/* ---- 器と水：空の絵の上に、満たした絵を水面で切って重ねる（src/vessel.ts が描く） ---- */
+.gl-vessel {
+  /* src/vessel.ts の WALL と同じ値 */
+  --wall: 16px;
+  position: relative;
+  height: 336px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gl-vessel-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gl-vessel-glass {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  max-width: none;
+}
+/* 角丸は shaders.ts の cavity() と同じ */
+.gl-water {
+  position: absolute;
+  inset: var(--wall);
+  overflow: hidden;
+  border-radius: 28.5px;
+}
+/* 傾いても端に水が無い所ができないよう、器より広くとる */
+.gl-sea,
+.gl-surface {
+  position: absolute;
+  top: 0;
+  left: -25%;
+  width: 150%;
+  transform: translateY(100vh);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.gl-sea {
+  height: 160%;
+  overflow: hidden;
+}
+.gl-still {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.gl-still > canvas {
+  position: absolute;
+  max-width: none;
+}
+/* 光の計算ができない端末 */
+.gl-vessel-plain {
+  position: absolute;
+  inset: 0;
+  border: var(--wall) solid var(--gl-etch-lit);
+  border-radius: var(--gl-radius-vessel);
+  background: linear-gradient(to top, var(--gl-water) calc(var(--fill, 0) * 92%), transparent 0);
+  box-shadow: 0 16px 32px -12px var(--gl-etch);
+}
+/* 水面：奥の縁まで見える薄い楕円と、手前の明るい線 */
+.gl-surface {
+  height: 2px;
+  background: var(--gl-surface-line);
+}
+.gl-surface::before {
+  content: "";
+  position: absolute;
+  left: 16.667%;
+  right: 16.667%;
+  bottom: 1px;
+  height: 9px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--gl-surface-top);
+}
+.gl-surface::after {
+  content: "";
+  position: absolute;
+  inset: 2px 0 auto;
+  height: 10px;
+  background: linear-gradient(var(--gl-surface-under), transparent);
+}
+.gl-vessel > .gl-in {
+  position: absolute;
+  inset: 0;
+  padding: 36px;
+}
+.gl-vessel .gl-number {
+  font-size: 58px;
+  line-height: 72px;
+}
+/* ---- アイコン。形は同じで、ガラスの色だけを替える ---- */
+.gl-icon {
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  /* ふだん：無色のガラス */
+  --gi-pool: var(--gl-icon-clear-pool);
+  --gi-edge: var(--gl-icon-clear-edge);
+  --gi-lit: var(--gl-icon-lit);
+}
+.gl-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+/* 選んでいる・効いている：水色のガラス */
+.gl-icon--tint {
+  --gi-pool: var(--gl-icon-pool);
+  --gi-edge: var(--gl-icon-edge);
+}
+/* 色ガラスのボタンの上：白いガラス */
+:is(.gl-main, .gl-fab) .gl-icon {
+  --gi-pool: #ffffff80;
+  --gi-edge: #ffffff;
+  --gi-lit: #ffffff;
+}
+/* 状態の色：エラー・注意・できた */
+.gl-error {
+  color: var(--gl-error);
+}
+.gl-warn {
+  color: var(--gl-warn);
+}
+.gl-ok {
+  color: var(--gl-ok);
+}
+:is(.gl-error, .gl-danger) .gl-icon {
+  --pool: var(--gl-error-glass);
+}
+.gl-warn .gl-icon {
+  --pool: var(--gl-warn-glass);
+}
+.gl-ok .gl-icon {
+  --pool: var(--gl-ok-glass);
+}
+:is(.gl-error, .gl-warn, .gl-ok, .gl-danger) .gl-icon {
+  --gi-pool: var(--pool);
+  --gi-edge: currentColor;
+}
+/* ---- 選ぶ・つまむ ---- */
+.gl-check {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--gl-field-edge);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--gl-ink) 6%, transparent);
+  box-shadow: inset 1px 2px 4px var(--gl-etch);
+  cursor: pointer;
+}
+.gl-check[type="radio"] {
+  border-radius: 50%;
+}
+.gl-check:checked {
+  border-color: var(--gl-gem);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.6l4.4 4.4L18.5 7.5'/%3E%3C/svg%3E")
+      center / 20px no-repeat,
+    linear-gradient(160deg, color-mix(in oklab, var(--gl-gem) 82%, #ffffff), var(--gl-gem));
+  box-shadow:
+    inset 1px 1px 0 #ffffff66,
+    1px 3px 6px var(--gl-etch);
+}
+.gl-check[type="radio"]:checked {
+  background:
+    radial-gradient(circle at 50% 50%, #ffffff 0 5px, transparent 5.5px),
+    linear-gradient(160deg, color-mix(in oklab, var(--gl-gem) 82%, #ffffff), var(--gl-gem));
+}
+.gl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.gl-slider::-webkit-slider-runnable-track {
+  height: 12px;
+  border: 1px solid var(--gl-field-edge);
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, var(--gl-water), var(--gl-water-deep)) 0 0 /
+      calc(18px + var(--value, 0.5) * (100% - 36px)) 100% no-repeat,
+    color-mix(in srgb, var(--gl-ink) 9%, transparent);
+  box-shadow: inset 1px 2px 4px var(--gl-etch);
+}
+.gl-slider::-moz-range-track {
+  height: 10px;
+  border: 1px solid var(--gl-field-edge);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--gl-ink) 9%, transparent);
+}
+.gl-slider::-moz-range-progress {
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--gl-water), var(--gl-water-deep));
+}
+.gl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 64px;
+  height: 64px;
+  margin: -27px -14px 0;
+  border: 0;
+  background: var(--g-drop) center / 100% no-repeat;
+}
+.gl-slider::-moz-range-thumb {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  background: var(--g-drop) center / 100% no-repeat;
+}
+.gl-check:focus-visible,
+.gl-slider:focus-visible {
+  outline: 2px solid var(--gl-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+/* ---- 丸い割合・升 ---- */
+.gl-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+.gl-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--gl-water),
+    var(--gl-water-deep) calc(var(--value, 0) * 1turn),
+    color-mix(in srgb, var(--gl-ink) 12%, transparent) 0
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px));
+}
+.gl-ring::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  background: var(--g-drop) center / 100% no-repeat;
+}
+.gl-ring > * {
+  position: relative;
+  z-index: 1;
+}
+.gl-cell {
+  --out: 10px;
+  --cut: 28px;
+  --slice: 84;
+  --skin: var(--g-cell);
+  --skin-on: var(--g-cell-on);
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--gl-ink);
+  font: 400 15px/24px var(--gl-font-body);
+  cursor: pointer;
+}
+.gl-press.gl-cell[aria-pressed="true"] {
+  color: var(--gl-ink);
+  font-weight: 700;
+}
+.gl-cell > i {
+  position: absolute;
+  inset: auto 3px 3px;
+  z-index: -1;
+  height: calc((100% - 6px) * var(--value, 0));
+  border-radius: 9px;
+  background: linear-gradient(
+    var(--gl-water),
+    color-mix(in oklab, var(--gl-water) 70%, var(--gl-water-deep))
+  );
+}
+/* ---- 重なる知らせ ---- */
+.gl-toast {
+  display: inline-block;
+  min-height: 64px;
+  border-radius: 32px;
+}
+.gl-toast > .gl-in {
+  display: flex;
+  align-items: center;
+  gap: var(--gl-space-3);
+  min-height: 64px;
+  padding: 0 var(--gl-space-3) 0 var(--gl-space-5);
+}
+.gl-dialog {
+  max-width: 320px;
+  border-radius: var(--gl-radius-plate);
+}
+.gl-dialog > .gl-blur {
+  background: color-mix(in oklab, var(--gl-ground) 72%, transparent);
+}
+.gl-dialog::after {
+  border-width: 62px;
+  border-image: var(--g-plate) 186 fill stretch;
+}
+.gl-dialog > .gl-in {
+  padding: var(--gl-space-6) var(--gl-space-5) var(--gl-space-5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-press,
+  .gl-press::after,
+  .gl-glass::before,
+  .gl-switch::after {
+    transition: none;
+  }
+}
