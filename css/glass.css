@@ -522,7 +522,7 @@
   border-radius: 6px;
   background:
     linear-gradient(90deg, var(--gl-water), var(--gl-water-deep)) 0 0 /
-      calc(18px + var(--value, 0.5) * (100% - 36px)) 100% no-repeat,
+      calc(17px + var(--value, 0.5) * (100% - 34px)) 100% no-repeat,
     color-mix(in srgb, var(--gl-ink) 9%, transparent);
   box-shadow: inset 1px 2px 4px var(--gl-etch);
 }
@@ -537,19 +537,27 @@
   border-radius: 6px;
   background: linear-gradient(90deg, var(--gl-water), var(--gl-water-deep));
 }
+/* つまみの箱は、見えるガラスの幅（34px）と同じにする。箱が大きかったり左右の margin が負だったりすると、
+   端まで動かしても手前で止まって見える。影と光は border-image で箱の外へはみ出させる */
 .gl-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 64px;
-  height: 64px;
-  margin: -27px -14px 0;
-  border: 0;
-  background: var(--g-drop) center / 100% no-repeat;
+  box-sizing: border-box;
+  width: 34px;
+  height: 44px;
+  margin: -17px 0 0;
+  border: 1px solid rgba(0, 0, 0, 0.01);
+  border-radius: 0;
+  background: none;
+  border-image: var(--g-drop) 126 fill / 32px / 10px 15px stretch;
 }
 .gl-slider::-moz-range-thumb {
-  width: 64px;
-  height: 64px;
-  border: 0;
-  background: var(--g-drop) center / 100% no-repeat;
+  box-sizing: border-box;
+  width: 34px;
+  height: 44px;
+  border: 1px solid rgba(0, 0, 0, 0.01);
+  border-radius: 0;
+  background: none;
+  border-image: var(--g-drop) 126 fill / 32px / 10px 15px stretch;
 }
 .gl-check:focus-visible,
 .gl-slider:focus-visible {
