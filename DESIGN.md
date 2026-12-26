@@ -92,7 +92,7 @@
 | `gl-vessel` ＋ `vessel()` | 水の入る器。一画面に一つ |
 | `gl-tube` / `gl-ring` / `gl-cell` | 管 / 輪 / 升。割合は `--value`（0〜1） |
 | `gl-over` ＋ `gl-blur` ＋ `gl-in` | 重なる層。`gl-tabbar`・`gl-sheet`・`gl-dialog`・`gl-toast` と一緒に使う。`body` の直下に描く |
-| `gl-tab` | `gl-tabbar` の中の一つ。選んでいるものに、ガラスの粒が重なる。画面の切り替えは `aria-current="page"`、その場の切り替え（昼・夜など）は `aria-pressed="true"` |
+| `gl-tab` | `gl-tabbar` の中の一つ。選んでいるものに、ガラスの粒が重なる。画面の切り替えは `aria-current`（今の画面なら `page`、その中の画面なら `true`）、その場の切り替え（昼・夜など）は `aria-pressed="true"` |
 | `gl-ok` / `gl-warn` / `gl-error` | 状態の色。中のアイコンも同じ色のガラスになる |
 
 ## アイコンの一覧

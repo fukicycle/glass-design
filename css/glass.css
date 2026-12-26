@@ -230,11 +230,11 @@
   font: 400 11px/16px var(--gl-font-body);
   cursor: pointer;
 }
-.gl-tab:is([aria-current="page"], [aria-pressed="true"]) {
+.gl-tab:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
   color: var(--gl-accent);
   font-weight: 700;
 }
-.gl-tab:is([aria-current="page"], [aria-pressed="true"])::before {
+.gl-tab:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"])::before {
   content: "";
   position: absolute;
   inset: -16px;
