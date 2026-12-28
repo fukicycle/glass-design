@@ -1,5 +1,17 @@
 /* fukicycle ガラス — 部品の見た目。色は tokens.css、ガラスの絵（--g-*）は skins.css。
    絵は光の計算で焼いたもの（css/skins.css、焼くのは src/skins.ts）。「はみ出し＋縁」を残し、まんなかだけを伸ばす（border-image） */
+
+/* 割合。数として登録して、輪と管の水がなめらかに伸び縮みするようにする */
+@property --value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+:root {
+  /* 動き：押すときは速く沈み、離すと、しずくのように少し行き過ぎて戻る */
+  --gl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --gl-spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+}
 .gl-scene {
   position: relative;
   isolation: isolate;
@@ -31,7 +43,7 @@
   border: var(--cut) solid var(--unseen);
   border-image: var(--skin) var(--slice) fill stretch;
   pointer-events: none;
-  transition: opacity 0.14s;
+  transition: opacity 0.32s;
 }
 .gl-press::after {
   border-image-source: var(--skin-on);
@@ -59,10 +71,18 @@
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* 軽くたたいただけでも見えるよう、沈むのは速く、戻るのはゆっくり */
+.gl-press {
+  transition: transform 0.5s var(--gl-spring);
 }
 .gl-press:active {
-  transform: scale(0.97);
+  transform: scale(0.93);
+  transition: transform 0.08s ease-out;
+}
+.gl-press:active::before,
+.gl-press:active::after {
+  transition-duration: 0.06s;
 }
 .gl-press:focus-visible {
   outline: 2px solid var(--gl-accent);
@@ -229,6 +249,12 @@
   color: var(--gl-ink-muted);
   font: 400 11px/16px var(--gl-font-body);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.5s var(--gl-spring);
+}
+.gl-tab:active {
+  transform: scale(0.93);
+  transition: transform 0.08s ease-out;
 }
 .gl-tab:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
   color: var(--gl-accent);
@@ -242,6 +268,11 @@
   border: 44px solid rgba(0, 0, 0, 0.01);
   border-image: var(--g-bead) 132 fill stretch;
   pointer-events: none;
+}
+/* 幅が 76px に満たないタブ：粒を縮めず、丸い絵をまんなかに置く */
+.gl-tab.gl-tab--round:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"])::before {
+  border: 0;
+  background: var(--g-pearl) center / 88px 88px no-repeat;
 }
 .gl-sheet {
   border-radius: var(--gl-radius-plate) var(--gl-radius-plate) 0 0;
@@ -282,30 +313,57 @@
 }
 .gl-switch {
   position: relative;
+  isolation: isolate;
   width: 56px;
   height: 32px;
   flex: none;
+  padding: 0;
   border: 1px solid var(--gl-field-edge);
   border-radius: var(--gl-radius-pill);
   background: color-mix(in srgb, var(--gl-ink) 9%, transparent);
   box-shadow: inset 1px 2px 5px var(--gl-etch);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+/* 溝に満ちる水。左から右へ流れ込む */
+.gl-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gl-water), var(--gl-water-deep));
+  box-shadow: inset 1px 2px 5px var(--gl-etch);
+  clip-path: inset(0 100% 0 0 round 16px);
+  transition: clip-path 0.36s var(--gl-ease);
+}
+.gl-switch[aria-checked="true"]::before {
+  clip-path: inset(0 0 0 0 round 16px);
+}
+/* つまみ。箱は影と光まで入る大きさ（絵の 84 を 54 に縮める。ガラスは 28）。
+   箱をガラスと同じ大きさにすると影が四角く切れる。大きさと位置は整数にし、層を分けたままにする
+   （動き始めと終わりに、Safari が端数を丸めて、つまみがわずかにずれるため） */
 .gl-switch::after {
   content: "";
   position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 28px;
-  height: 28px;
-  background: var(--g-drop) center / 190% no-repeat;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.gl-switch[aria-checked="true"] {
-  background: linear-gradient(90deg, var(--gl-water), var(--gl-water-deep));
+  top: -12px;
+  left: -12px;
+  width: 54px;
+  height: 54px;
+  background: var(--g-drop) 0 0 / 54px 54px no-repeat;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1);
+  will-change: transform;
 }
 .gl-switch[aria-checked="true"]::after {
-  transform: translateX(24px);
+  transform: translate3d(24px, 0, 0);
+}
+.gl-switch:active::after {
+  transform: translate3d(2px, 0, 0) scale(1.12, 0.94);
+}
+.gl-switch[aria-checked="true"]:active::after {
+  transform: translate3d(22px, 0, 0) scale(1.12, 0.94);
 }
 .gl-switch:focus-visible {
   outline: 2px solid var(--gl-accent);
@@ -323,6 +381,7 @@
   inset: 2px auto 2px 2px;
   width: calc((100% - 4px) * var(--value, 0));
   min-width: 12px;
+  transition: --value 0.5s var(--gl-ease);
   border-radius: var(--gl-radius-pill);
   /* 水は管の絵より手前。上に映った光を細く足して、管の中にあるように見せる */
   background:
@@ -476,36 +535,79 @@
   --gi-edge: currentColor;
 }
 /* ---- 選ぶ・つまむ ---- */
+/* チェックと丸い選択：無色のガラス（::before）に、色ガラス（::after）がふくらんで入り、印が浮かぶ */
 .gl-check {
+  --clear: var(--g-check);
+  --gem: var(--g-check-gem);
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.6l4.4 4.4L18.5 7.5'/%3E%3C/svg%3E");
   -webkit-appearance: none;
   appearance: none;
+  position: relative;
   width: 28px;
   height: 28px;
   flex: none;
   margin: 0;
-  border: 1px solid var(--gl-field-edge);
+  border: 0;
   border-radius: 9px;
-  background: color-mix(in srgb, var(--gl-ink) 6%, transparent);
-  box-shadow: inset 1px 2px 4px var(--gl-etch);
+  background: none;
+  /* 明るい地でも形が分かるよう、入れていないときだけ、ガラスのまわりに細い線を引く */
+  box-shadow: 0 0 0 1px var(--gl-field-edge);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.5s var(--gl-spring),
+    box-shadow 0.2s;
 }
 .gl-check[type="radio"] {
+  --clear: var(--g-radio);
+  --gem: var(--g-radio-gem);
+  --mark: radial-gradient(circle, #ffffff 0 5px, transparent 5.5px);
   border-radius: 50%;
 }
-.gl-check:checked {
-  border-color: var(--gl-gem);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.6l4.4 4.4L18.5 7.5'/%3E%3C/svg%3E")
-      center / 20px no-repeat,
-    linear-gradient(160deg, color-mix(in oklab, var(--gl-gem) 82%, #ffffff), var(--gl-gem));
-  box-shadow:
-    inset 1px 1px 0 #ffffff66,
-    1px 3px 6px var(--gl-etch);
+.gl-check::before,
+.gl-check::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
 }
-.gl-check[type="radio"]:checked {
+.gl-check::before {
+  background: var(--clear) center / 48px 48px no-repeat;
+  transition: opacity 0.15s;
+}
+.gl-check::after {
   background:
-    radial-gradient(circle at 50% 50%, #ffffff 0 5px, transparent 5.5px),
-    linear-gradient(160deg, color-mix(in oklab, var(--gl-gem) 82%, #ffffff), var(--gl-gem));
+    var(--mark) center / 0 0 no-repeat,
+    var(--gem) center / 48px 48px no-repeat;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--gl-ease),
+    background-size 0.2s;
+}
+.gl-check:checked {
+  box-shadow: 0 0 0 1px transparent;
+}
+/* 色ガラスが満ちてから、下の無色のガラスを消す */
+.gl-check:checked::before {
+  opacity: 0;
+  transition: opacity 0.1s 0.2s;
+}
+.gl-check:checked::after {
+  background-size:
+    20px 20px,
+    48px 48px;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.12s,
+    transform 0.45s var(--gl-spring),
+    background-size 0.3s 0.1s var(--gl-spring);
+}
+.gl-check:active {
+  transform: scale(0.88);
+  transition: transform 0.08s ease-out;
 }
 .gl-slider {
   -webkit-appearance: none;
@@ -547,8 +649,11 @@
   margin: -17px 0 0;
   border: 1px solid rgba(0, 0, 0, 0.01);
   border-radius: 0;
-  background: none;
+  /* iPhone の Safari は、つまみに白い面と影をはじめから付けている。消さないと四角く見える */
+  background: transparent;
+  box-shadow: none;
   border-image: var(--g-drop) 126 fill / 32px / 10px 15px stretch;
+  transition: transform 0.4s var(--gl-spring);
 }
 .gl-slider::-moz-range-thumb {
   box-sizing: border-box;
@@ -556,8 +661,17 @@
   height: 44px;
   border: 1px solid rgba(0, 0, 0, 0.01);
   border-radius: 0;
-  background: none;
+  /* iPhone の Safari は、つまみに白い面と影をはじめから付けている。消さないと四角く見える */
+  background: transparent;
+  box-shadow: none;
   border-image: var(--g-drop) 126 fill / 32px / 10px 15px stretch;
+  transition: transform 0.4s var(--gl-spring);
+}
+.gl-slider:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+.gl-slider:active::-moz-range-thumb {
+  transform: scale(1.16);
 }
 .gl-check:focus-visible,
 .gl-slider:focus-visible {
@@ -572,6 +686,7 @@
   place-items: center;
   width: 112px;
   height: 112px;
+  transition: --value 0.6s var(--gl-ease);
 }
 .gl-ring::before {
   content: "";
@@ -655,9 +770,27 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gl-press,
+  .gl-press:active,
   .gl-press::after,
   .gl-glass::before,
-  .gl-switch::after {
+  .gl-tab,
+  .gl-tab:active,
+  .gl-switch::before,
+  .gl-switch::after,
+  .gl-check,
+  .gl-check:active,
+  .gl-check::before,
+  .gl-check:checked::before,
+  .gl-check::after,
+  .gl-check:checked::after,
+  .gl-tube > span,
+  .gl-ring {
+    transition: none;
+  }
+  .gl-slider::-webkit-slider-thumb {
+    transition: none;
+  }
+  .gl-slider::-moz-range-thumb {
     transition: none;
   }
 }
