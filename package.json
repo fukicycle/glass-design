@@ -1,6 +1,6 @@
 {
   "name": "@fukicycle/glass-design",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "本物のガラスのような見た目のデザインシステム（光の計算で作ったガラスの部品・水の入る器・アイコン69個）",
   "license": "MIT",
   "author": "Fuki Sato (https://github.com/fukicycle)",

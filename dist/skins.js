@@ -12,6 +12,10 @@ export const FINE = 3;
 const gem = ({ water, dark }) => dark
     ? { tint: absorb(water, 2.1), body: shine(water, 0.19) }
     : { tint: absorb(water, 2).map((v) => v + 1.3), body: shine(water, 0.05) };
+/** チェックの色ガラス。小さいので、にごらせず、内側の光を強くして鮮やかに見せる（白い印とは 3:1 以上） */
+const jewel = ({ water, dark }) => dark
+    ? { tint: absorb(water, 1.7), body: shine(water, 0.24) }
+    : { tint: absorb(water, 2.6).map((v) => v + 0.25), body: shine(water, 0.12) };
 export const skins = (r) => ({
     // 四角いボタン
     tile: {
@@ -80,6 +84,8 @@ export const skins = (r) => ({
     },
     // 選んでいるタブの上の、しずくのようなレンズ
     bead: { w: 76, h: 56, margin: 16, radius: 28, bevel: 24, thick: 12, pillow: 1.5, base: 1, gap: 2 },
+    // 幅が 76px に満たないタブの上の、丸いしずく。伸ばさずに使う（bead を縮めると、左右の継ぎ目が見える）
+    pearl: { w: 56, h: 56, margin: 16, radius: 28, bevel: 24, thick: 12, pillow: 1.5, base: 1, gap: 2 },
     // タブバー（高さ 64）
     bar: { w: 120, h: 64, margin: 28, radius: 32, bevel: 9, thick: 6, base: 1, gap: 5 },
     // 板：カード・シート・ダイアログ
@@ -96,6 +102,11 @@ export const skins = (r) => ({
         gap: 2,
         on: { gap: 0.3, thick: 8, bevel: 10 },
     },
+    // チェック（28）と丸い選択。伸ばさずに使う。-gem は入れたときの色ガラス
+    check: { w: 28, h: 28, margin: 10, radius: 9, bevel: 7, thick: 6, pillow: 0.6, base: 1.5, gap: 2.5 },
+    "check-gem": { w: 28, h: 28, margin: 10, radius: 9, bevel: 7, thick: 8, pillow: 1, base: 2, gap: 3, ...jewel(r) },
+    radio: { w: 28, h: 28, margin: 10, radius: 14, bevel: 10, thick: 7, pillow: 0.6, base: 1.5, gap: 2.5 },
+    "radio-gem": { w: 28, h: 28, margin: 10, radius: 14, bevel: 10, thick: 9, pillow: 1, base: 2, gap: 3, ...jewel(r) },
     // 横に寝かせたガラスの管（高さ 16）
     tube: { w: 60, h: 16, margin: 10, radius: 8, bevel: 8, thick: 6, base: 1, gap: 2 },
 });

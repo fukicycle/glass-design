@@ -8,7 +8,7 @@
 ## 入れる
 
 ```bash
-npm install github:fukicycle/glass-design#v0.2.0
+npm install github:fukicycle/glass-design#v0.3.0
 ```
 
 ```ts
